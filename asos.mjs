@@ -2,7 +2,7 @@
 import { imlo, TILLAR } from './umumiy/vosita.mjs';
 const DS = document.documentElement.dataset;
 // asos: sayt ichki papkada tursa (masalan /botxona); korgazma: server yo'q, faqat yig'ib ko'rish
-export const H = { til: 'uz', men: null, seans: null, asos: DS.asos || '', korgazma: 'korgazma' in DS };
+export const H = { til: 'uz', men: null, seans: null, asos: DS.asos || '', korgazma: 'korgazma' in DS, toliq: DS.korgazma || '' };
 try { H.til = localStorage.til || 'uz'; } catch { } if (!TILLAR.includes(H.til)) H.til = 'uz';
 export const L = (uz, ru, en) => imlo({ uz, ru, en }[H.til], H.til);
 export const LA = a => L(...a);
@@ -29,6 +29,7 @@ const XATO = {
   ketmoqda: ["Oldingi xabar hali ketyapti. Tugashini kuting.", "Предыдущая рассылка ещё идёт. Дождитесь окончания.", "The previous message is still sending. Please wait."],
   kop: ["Juda tez-tez urindingiz. Birozdan keyin davom eting.", "Слишком много попыток. Подождите немного.", "Too many attempts. Wait a little."], katta: ["Rasmlar juda katta. Bir nechtasini olib, qayta urinib ko'ring.", "Слишком большие фото. Уберите несколько и попробуйте снова.", "The photos are too large. Remove a few and try again."],
   kiring: ["Qaytadan kiring.", "Войдите заново.", "Please sign in again."], ruxsat: ["Bunga ruxsatingiz yo'q.", "У вас нет доступа.", "You don't have access."], blok: ["Bu hisob yoki bot bloklangan.", "Аккаунт или бот заблокирован.", "This account or bot is blocked."], yoq: ["Topilmadi.", "Не найдено.", "Not found."],
+  kirish_bekor: ["Kirish bekor qilindi.", "Вход отменён.", "Sign-in was cancelled."], kirish_rad: ["Telegram kirishni tasdiqlamadi. Qaytadan bosing.", "Telegram не подтвердил вход. Попробуйте ещё раз.", "Telegram didn't confirm the sign-in. Please try again."], kir_id: ["Client ID faqat raqamlardan iborat.", "Client ID состоит только из цифр.", "The Client ID contains digits only."],
   kutmoqda: ["Oldingi chekingiz hali tekshirilmoqda.", "Предыдущий чек ещё проверяется.", "Your previous receipt is still being checked."], karta: ["Karta raqami 16 ta son bo'lishi kerak.", "Номер карты должен содержать 16 цифр.", "The card number must have 16 digits."], url: ["Manzil https:// bilan boshlansin.", "Адрес должен начинаться с https://", "The address must start with https://"], platforma: ["Telegram orqali kirish hali sozlanmagan.", "Вход через Telegram ещё не настроен.", "Telegram sign-in isn't set up yet."], eskirgan: ["Vaqt o'tib ketdi. Qaytadan bosing.", "Время вышло. Нажмите ещё раз.", "Time's up. Please try again."],
 };
 export const xatoMatn = k => LA(XATO[k] || ["Nimadir xato ketdi. Qayta urinib ko'ring.", "Что-то пошло не так. Попробуйте ещё раз.", "Something went wrong. Please try again."]);
@@ -51,5 +52,4 @@ export async function rasmTanla(tomon = 800) {
   const f = await new Promise(ok => { const i = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: () => { ok(i.files[0]); i.remove(); }, oncancel: () => { ok(null); i.remove(); } }); document.body.append(i); i.click(); }); if (!f) return null;
   try { const b = await createImageBitmap(f), k = Math.min(1, tomon / Math.max(b.width, b.height)), c = h('canvas', { width: Math.round(b.width * k), height: Math.round(b.height * k) }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); } catch { xabar(L("Bu rasm ochilmadi. JPG yoki PNG tanlang.", "Не удалось открыть фото. Выберите JPG или PNG.", "Couldn't open this image. Choose a JPG or PNG.")); return null; }
 }
-export function belgiRasm(cfg) { const c = h('canvas', { width: 640, height: 640 }), x = c.getContext('2d'); x.fillStyle = cfg.rang; x.fillRect(0, 0, 640, 640); x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(130, 170, 380, 330, 60); x.roundRect(200, 132, 120, 60, [26, 26, 0, 0]); x.fill(); x.font = '210px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#14110F'; x.fillText(cfg.belgi || cfg.nom[0] || 'B', 320, 345); return c.toDataURL('image/jpeg', 0.92); }
 export const vaqt = ms => new Date(ms).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });

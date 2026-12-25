@@ -1,6 +1,6 @@
 // Jonli telefon: haqiqiy bot dvigateli, soxta Telegram. Ko'rgani bilan chiqqani bir xil.
 import { h, L, almash } from './asos.mjs';
-import { ishla } from './umumiy/dvigatel.mjs'; import { xotira } from './umumiy/xotira.mjs'; import { matn } from './umumiy/matn.mjs';
+import { ishla } from './umumiy/dvigatel.mjs'; import { xotira } from './umumiy/xotira.mjs'; import { matn } from './umumiy/matn.mjs'; import { logoRasm, bannerRasm } from './logo.mjs';
 const MIJOZ = 1, EGA = 900;
 function namunaChek() { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 200); x.fillStyle = '#1B7A4D'; x.font = '700 26px sans-serif'; x.fillText(L("To'landi", "Оплачено", "Paid"), 24, 60); x.fillStyle = '#655E57'; x.font = '18px sans-serif'; x.fillText(L("Namuna chek", "Пример чека", "Sample receipt"), 24, 100); return c.toDataURL('image/jpeg', .8); }
 export class Telefon {
@@ -13,7 +13,9 @@ export class Telefon {
       h('form.yozuv', { onsubmit: e => { e.preventDefault(); const s = this.kir.value.trim(); if (!s) return; this.kir.value = ''; this.ayt(s); } }, h('button', { type: 'button', title: L("Rasm yuborish (namuna)", "Отправить фото (пример)", "Send a photo (sample)"), 'aria-label': L("Rasm yuborish (namuna)", "Отправить фото (пример)", "Send a photo (sample)"), onclick: () => this.rasm() }, '📎'), this.kir, h('button', { 'aria-label': L("Yuborish", "Отправить", "Send") }, '➤'))));
     this.yangila();
   }
-  yangila() { this.bel.style.background = this.cfg.rang; this.bel.textContent = this.cfg.belgi || this.cfg.nom[0] || 'B'; almash(this.nom, h('div.nom', this.cfg.nom || L("Botingiz", "Ваш бот", "Your bot")), h('small', L("bot", "бот", "bot"))); this.nom.style.minWidth = 0; }
+  yangila() { this.bezak().then(b => { this.bel.style.background = `center/cover url("${b.logo}")`; }); this.bel.textContent = ''; almash(this.nom, h('div.nom', this.cfg.nom || L("Botingiz", "Ваш бот", "Your bot")), h('small', L("bot", "бот", "bot"))); this.nom.style.minWidth = 0; }
+  // Logo va salomlashuv rasmi faqat ko'rinishi o'zgarganda qayta chiziladi
+  bezak() { const c = this.cfg, q = { nom: c.nom || L("Botingiz", "Ваш бот", "Your bot"), belgi: c.belgi, rang: c.rang, logo: c.logo, logoRasm: c.logoRasm, ishVaqti: c.ishVaqti, haqida: c.haqida }, k = JSON.stringify(q); if (this.bk !== k) { this.bk = k; this.bz = Promise.all([logoRasm(q), bannerRasm(q)]).then(([logo, banner]) => ({ logo, banner })).catch(() => ({ logo: '', banner: null })); } return this.bz; }
   tozala() { this.mid = 0; this.xab = new Map(); this.kb = { [MIJOZ]: null, [EGA]: null }; this.yangiEga = false; this.o = xotira({ hozir: Date.now, egaChat: EGA, rollar: { [EGA]: 'ega' } }); this.ctx = { cfg: { ...this.cfg, nom: this.cfg.nom || L("Botingiz", "Ваш бот", "Your bot") }, api: (m, p) => this.api(m, p), ombor: this.o, hozir: Date.now, tarif: {} }; }
   async api(m, p) {
     if (m === 'answerCallbackQuery') { if (p.text) this.bildir(p.text); return true; } if (m === 'deleteMessage') { this.xab.delete(p.message_id); return true; }
@@ -35,7 +37,7 @@ export class Telefon {
   oxir() { return [...this.xab.values()].filter(x => x.chat.id === this.kim && !x._men).at(-1); }
   kimga(k) { this.kim = k; if (k === EGA) this.yangiEga = false; this.chiz(); }
   // Botni boshidan ochib, kerakli joygacha o'zi boradi
-  boshla(yol = []) { return this.qil(async () => { this.kim = MIJOZ; this.tozala(); this.yangila(); const u = { id: MIJOZ, til: this.cfg.tillar.length > 1 && !yol.includes('til') ? this.cfg.tillar[0] : null, savat: [], holat: null, birinchi: Date.now() }; if (u.til) this.o.odamSaqla(u); await this.yub({ text: '/start' }); for (const d of yol.filter(x => x !== 'til')) { const t = this.top(new RegExp('^' + d)); if (!t) break; await ishla(this.ctx, { update_id: ++this.uid, callback_query: { id: 'c', from: this.odam(), message: t.x, data: t.b.callback_data } }); } this.chiz(); }); }
+  boshla(yol = []) { return this.qil(async () => { this.kim = MIJOZ; this.tozala(); this.yangila(); this.ctx.cfg.banner = this.cfg.bannerYoq ? null : (await this.bezak()).banner; const u = { id: MIJOZ, til: this.cfg.tillar.length > 1 && !yol.includes('til') ? this.cfg.tillar[0] : null, savat: [], holat: null, birinchi: Date.now() }; if (u.til) this.o.odamSaqla(u); await this.yub({ text: '/start' }); for (const d of yol.filter(x => x !== 'til')) { const t = this.top(new RegExp('^' + d)); if (!t) break; await ishla(this.ctx, { update_id: ++this.uid, callback_query: { id: 'c', from: this.odam(), message: t.x, data: t.b.callback_data } }); } this.chiz(); }); }
   qoy(cfg, yol) { this.cfg = cfg; return this.boshla(yol); }
   chiq() { this.el.classList.remove('chiq'); void this.el.offsetWidth; this.el.classList.add('chiq'); }
   chiz(yon) {
