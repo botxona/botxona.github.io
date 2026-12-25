@@ -3,7 +3,7 @@ import { imlo, TILLAR } from './umumiy/vosita.mjs';
 const DS = document.documentElement.dataset;
 // asos: sayt ichki papkada tursa (masalan /botxona); korgazma: server yo'q, faqat yig'ib ko'rish
 export const H = { til: 'uz', men: null, seans: null, asos: DS.asos || '', korgazma: 'korgazma' in DS };
-try { H.til = localStorage.til || (/^ru/.test(navigator.language) ? 'ru' : 'uz'); } catch { } if (!TILLAR.includes(H.til)) H.til = 'uz';
+try { H.til = localStorage.til || 'uz'; } catch { } if (!TILLAR.includes(H.til)) H.til = 'uz';
 export const L = (uz, ru, en) => imlo({ uz, ru, en }[H.til], H.til);
 export const LA = a => L(...a);
 export function h(tur, x, ...b) {
