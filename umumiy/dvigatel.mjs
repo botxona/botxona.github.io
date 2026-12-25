@@ -102,6 +102,10 @@ class Suhbat {
     if (c.tillar.length > 1) t.push([this.tug('b_til', 'til')]);
     const haqida = c.haqida ? esc(c.haqida) + '\n' : '';
     const text = salom ? this.t('salom', { ism: this.u.ism.split(' ')[0], nom: c.nom, haqida }) + (this.ctx.tarif?.belgi ? this.t('botxona') : '') : this.t('menyu');
+    if (salom && c.banner && !c.bannerYoq) try {
+      await this.ctx.api('sendPhoto', { chat_id: this.u.id, photo: c.banner, caption: text, parse_mode: 'HTML', _tahrir: 'matn:salom' });
+      if (this.cb) await this.ctx.api('deleteMessage', { chat_id: this.u.id, message_id: this.msg.message_id }).catch(() => { }); return this.yubor(this.t('menyu'), t, { _tahrir: 'matn:menyu' });
+    } catch (e) { if (e.code === 403) throw e; }
     return this.ekran(text, t, { tahrir: salom ? 'matn:salom' : 'matn:menyu' });
   }
   tilSora() { return this.ekran(this.t('til_tanla'), this.cfg.tillar.map(x => [{ text: TIL_NOMI[x], callback_data: 'til:' + x }])); }
