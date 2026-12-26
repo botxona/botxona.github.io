@@ -1,14 +1,18 @@
 // Brauzerdagi sinov telefoni uchun ombor. server tomondagi src/baza.mjs bilan bir xil shartnoma.
 import { kun } from './vosita.mjs';
 export const QAYTAR = ['rad', 'bekor'], FAOL = ['yangi', 'qabul'];
+export const keyingiKun = (a, h) => a + Math.max(1, Math.floor((h - a) / 864e5) + 1) * 864e5;
 const nus = x => x == null ? null : structuredClone(x);
 export function xotira({ hozir, egaChat = null, rollar = {} }) {
-  const odamlar = new Map(), yoz = [], son = new Map(), bog = new Map(), hod = [], chat = [];
+  const odamlar = new Map(), yoz = [], son = new Map(), bog = new Map(), hod = [], chat = [], esl = []; let eid = 0;
   const qosh = (band, ish) => { for (const k in band || {}) son.set(k, Math.max(0, (son.get(k) || 0) + ish * band[k])); };
   return {
     odamlar, yoz, chat, hod, son,
     odam: id => nus(odamlar.get(id)), odamSaqla: u => { odamlar.set(u.id, nus(u)); },
     rol: id => rollar[id] || null, xabarChati: () => egaChat, chatQoy: c => { egaChat = c; }, kodIshlat: () => null, kutdi() { },
+    sanaQosh: (k, n = 1) => { son.set(k, (son.get(k) || 0) + n); }, sanoqlar: p => [...son].filter(([k, n]) => k.startsWith(p) && n > 0).map(([k, n]) => ({ k, n })),
+    eslQosh: e => { esl.push({ ...e, id: ++eid }); }, eslRoyxat: odam => nus(esl.filter(e => e.odam === odam).sort((a, b) => a.a - b.a)), eslOchir: (id, odam) => { const i = esl.findIndex(e => e.id === id && e.odam === odam); if (i >= 0) esl.splice(i, 1); },
+    eslVaqti: h => { const q = nus(esl.filter(e => e.a <= h)); for (const x of q) { const i = esl.findIndex(e => e.id === x.id); if (x.har) esl[i].a = keyingiKun(x.a, h); else esl.splice(i, 1); } return q; },
     ishlatilgan: k => son.get(k) || 0, hodisa: (t, k) => { hod.push([t, k]); },
     yozuvQosh(r) {
       const e = yoz.find(x => x.kod === r.kod); if (e) return { ok: true, id: e.id, dup: true };

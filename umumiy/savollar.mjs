@@ -1,12 +1,12 @@
 import { tanla, telefon, yangiId, kes, pulOqi, TILLAR } from './vosita.mjs';
-import { OZGARADI, MATN } from './matn.mjs';
+import { OZGARADI, MATN } from './matn.mjs'; import { bolimTozala, bolimKam, bolimTurlari, bolimNamuna } from './bolim.mjs'; import { taqiqCfg } from './taqiq.mjs';
 export const TURLAR = {
   dokon: { nom: ["Do'kon", "Магазин", "Shop"], izoh: ["Katalog, savat, buyurtma", "Каталог, корзина, заказы", "Catalog, cart, orders"], qismlar: ['katalog', 'savollar'] },
   navbat: { nom: ["Navbat va yozilish", "Запись по времени", "Bookings"], izoh: ["Kun va soat, eslatma", "День и время, напоминания", "Day and time, reminders"], qismlar: ['yozilish', 'savollar'] },
   ariza: { nom: ["Ariza yig'uvchi", "Сбор заявок", "Request form"], izoh: ["Savol beradi, javob sizga keladi", "Задаёт вопросы, ответы приходят вам", "Asks questions, sends you answers"], qismlar: ['ariza', 'savollar'] },
   maxsus: { nom: ["Aralash bot", "Свой набор", "Custom mix"], izoh: ["Qismlarini o'zingiz tanlaysiz", "Части выбираете сами", "You pick the parts"], qismlar: ['ariza', 'savollar'] },
 };
-export const QISMLAR = { katalog: ["Katalog va savat", "Каталог и корзина", "Catalog and cart"], yozilish: ["Vaqtga yozilish", "Запись на время", "Time booking"], ariza: ["Ariza", "Заявка", "Request form"], savollar: ["Savol va javoblar", "Вопросы и ответы", "Questions and answers"] };
+export const QISMLAR = { katalog: ["Katalog va savat", "Каталог и корзина", "Catalog and cart"], yozilish: ["Vaqtga yozilish", "Запись на время", "Time booking"], ariza: ["Ariza", "Заявка", "Request form"], bolimlar: ["Maxsus bo'limlar", "Особые разделы", "Special sections"], savollar: ["Savol va javoblar", "Вопросы и ответы", "Questions and answers"] };
 export const RANGLAR = ['#FF5B1F', '#14110F', '#1F8A5B', '#2F5BEA', '#B4286B', '#C98A00'];
 const V = (id, ...n) => ({ id, nom: n });
 const M = (n, narx, b, t) => ({ n, narx, b, t });
@@ -37,7 +37,7 @@ export const SOHALAR = {
 SOHALAR.maxsus = SOHALAR.ariza;
 
 export function yangiBot(tur, til = 'uz') {
-  const c = { tur, soha: null, qismlar: [...TURLAR[tur].qismlar], nom: '', tillar: [til], egaTil: til, ohang: 's', haqida: '', telefon: '', manzil: '', ishVaqti: '', belgi: '', rang: RANGLAR[0], matnlar: {}, savollar: [],
+  const c = { tur, soha: null, qismlar: [...TURLAR[tur].qismlar], nom: '', tillar: [til], egaTil: til, ohang: 's', haqida: '', telefon: '', manzil: '', ishVaqti: '', belgi: '', rang: RANGLAR[0], matnlar: {}, savollar: [], bolimlar: [], obuna: '',
     dokon: { mahsulotlar: [], yetkazish: 'pullik', yetNarx: 20000, bepulDan: 0, olibKetish: true, engKam: 0, karta: '', kartaEga: '', promolar: [] },
     navbat: { xizmatlar: [], ustalar: [], qadam: 30, oldinKun: 14, qolda: false, eslatma: true }, ariza: { maydonlar: [] } };
   sohaQoy(c, SOHALAR[tur][0].id, til); c.soha = null; c.nom = ''; return c;
@@ -65,6 +65,7 @@ export const SAVOLLAR = [
   q('xizmatlar', 1, 'xizmatlar', ["Qanday xizmatlar bor?", "Какие услуги?", "Which services do you offer?"], ["Nomi, narxi va necha daqiqa ketishi", "Название, цена и длительность", "Name, price and duration"], { faqat: Q('yozilish') }),
   q('ustalar', 1, 'ustalar', ["Kim qabul qiladi va qachon?", "Кто принимает и когда?", "Who works and when?"], ["Har kimning o'z kuni va soati bo'ladi", "У каждого свои дни и часы", "Everyone has their own days and hours"], { faqat: Q('yozilish') }),
   q('maydonlar', 1, 'maydonlar', ["Bot odamdan nimalarni so'rasin?", "Что бот должен спросить?", "What should the bot ask?"], ["Savollar shu tartibda beriladi", "Вопросы зададутся в этом порядке", "Questions are asked in this order"], { faqat: Q('ariza') }),
+  q('bolimlar', 1, 'bolimlar', ["Botning bo'limlari", "Разделы бота", "Bot sections"], ["Har birini ochib, o'zingizga moslang", "Откройте и настройте каждый", "Open each one and make it yours"], { faqat: Q('bolimlar') }),
   q('aloqa', c => !c.qismlar.includes('katalog'), 'aloqa', ["Sizni qanday topishadi?", "Как вас найти?", "How can people reach you?"], ["Bo'sh qoldirsangiz ham bo'ladi", "Можно оставить пустым", "You can leave this empty"], {}),
   q('ohang', 1, 'tanlov', ["Bot qanday gapirsin?", "Как бот должен общаться?", "How should the bot talk?"], ["Yondagi botda salomiga qarang", "Посмотрите на приветствие рядом", "Watch the greeting change next to this"], { variantlar: () => [{ id: 's', nom: ["Samimiy", "Дружелюбно", "Friendly"], izoh: ["Nima qilamiz?", "Чем помочь?", "What would you like to do?"] }, { id: 'r', nom: ["Rasmiy", "Официально", "Formal"], izoh: ["Kerakli bo'limni tanlang.", "Выберите нужный раздел.", "Please choose a section."] }, { id: 'q', nom: ["Quvnoq", "Весело", "Playful"], izoh: ["Qani, boshladikmi?", "Ну что, начнём?", "Shall we start?"] }], ber: c => c.ohang, ol: (c, v) => { c.ohang = v; } }),
   q('tillar', 0, 'kop', ["Bot qaysi tillarda gapirsin?", "На каких языках говорит бот?", "Which languages should it speak?"], ["Bir nechta bo'lsa, mijozning o'zi tanlaydi", "Если несколько, клиент выберет сам", "With several, the customer chooses"], { variantlar: () => [{ id: 'uz', nom: ["O'zbekcha", "Узбекский", "Uzbek"] }, { id: 'ru', nom: ["Ruscha", "Русский", "Russian"] }, { id: 'en', nom: ["Inglizcha", "Английский", "English"] }], ber: c => c.tillar, ol: (c, v) => { c.tillar = v.length ? TILLAR.filter(t => v.includes(t)) : ['uz']; } }),
@@ -77,6 +78,7 @@ export const SAVOLLAR = [
   q('oldinKun', 0, 'tanlov', ["Necha kun oldin yozilish mumkin?", "За сколько дней можно записаться?", "How far ahead can people book?"], null, { faqat: Q('yozilish'), variantlar: () => [[7, "1 hafta", "1 неделя", "1 week"], [14, "2 hafta", "2 недели", "2 weeks"], [30, "1 oy", "1 месяц", "1 month"]].map(([id, ...nom]) => ({ id, nom })), ber: c => c.navbat.oldinKun, ol: (c, v) => { c.navbat.oldinKun = v; } }),
   q('eslatma', 0, 'tanlov', ["Mijozga eslatib turaylikmi?", "Напоминать клиентам?", "Send reminders?"], ["Bir kun va bir soat oldin yozadi", "За день и за час", "One day and one hour before"], { faqat: Q('yozilish'), variantlar: () => [{ id: true, nom: ["Ha, eslatsin", "Да", "Yes"] }, { id: false, nom: ["Kerak emas", "Не нужно", "No"] }], ber: c => c.navbat.eslatma, ol: (c, v) => { c.navbat.eslatma = v; } }),
   q('savollar', 0, 'savollar', ["Odamlar sizdan ko'p nimani so'raydi?", "Что у вас чаще всего спрашивают?", "What do people often ask you?"], ["Bot o'zi javob beradi", "Бот ответит сам", "The bot will answer these"], { faqat: Q('savollar') }),
+  q('obuna', 0, 'matn', ["Kanalga obuna shart bo'lsinmi?", "Нужна подписка на канал?", "Require a channel subscription?"], ["Kanal nomini yozing, kerak bo'lmasa bo'sh qoldiring. Botni kanalga admin qiling.", "Укажите канал или оставьте пустым. Сделайте бота админом канала.", "Enter a channel or leave it empty. Make the bot an admin there."], { max: 33, orin: ["@kanal", "@kanal", "@channel"], ber: c => c.obuna || '', ol: (c, v) => { c.obuna = v; } }),
   q('belgi', 0, 'belgi', ["Botning belgisi qanday bo'lsin?", "Какой будет значок бота?", "What should the bot icon look like?"], ["Shu rasm botingizga o'zi qo'yiladi", "Эта картинка поставится боту сама", "This picture is set on your bot for you"], {}),
 ];
 export const savollarUchun = (c, toliq) => SAVOLLAR.filter(s => (!s.faqat || s.faqat(c)) && (toliq || (typeof s.tez === 'function' ? s.tez(c) : s.tez)));
@@ -92,9 +94,10 @@ const rasm = r => typeof r === 'string' && (/^fayl:[a-z0-9]+\.jpg$/.test(r) || (
 export function tozala(x) {
   if (!x || typeof x !== 'object') x = {};
   const tur = TURLAR[x.tur] ? x.tur : 'ariza', d = x.dokon || {}, n = x.navbat || {}, bor = new Set(), til = v => TILLAR.includes(v);
-  const c = { tur, soha: str(x.soha, 20) || null, qismlar: Object.keys(QISMLAR).filter(k => Array.isArray(x.qismlar) && x.qismlar.includes(k)), nom: str(x.nom, 60), tillar: TILLAR.filter(t => Array.isArray(x.tillar) && x.tillar.includes(t)), egaTil: til(x.egaTil) ? x.egaTil : 'uz', ohang: 'srq'.includes(x.ohang) && x.ohang ? x.ohang : 's', haqida: str(x.haqida, 200), telefon: telefon(x.telefon) || '', manzil: str(x.manzil, 200), ishVaqti: str(x.ishVaqti, 40), belgi: str(x.belgi, 4), rang: /^#[0-9a-f]{6}$/i.test(x.rang) ? x.rang : RANGLAR[0], logo: son(x.logo, 0, 7), logoRasm: rasm(x.logoRasm), logoTayyor: rasm(x.logoTayyor), banner: rasm(x.banner), bannerYoq: !!x.bannerYoq, matnlar: {} };
+  const c = { tur, soha: str(x.soha, 20) || null, qismlar: Object.keys(QISMLAR).filter(k => Array.isArray(x.qismlar) && x.qismlar.includes(k)), nom: str(x.nom, 60), tillar: TILLAR.filter(t => Array.isArray(x.tillar) && x.tillar.includes(t)), egaTil: til(x.egaTil) ? x.egaTil : 'uz', ohang: 'srq'.includes(x.ohang) && x.ohang ? x.ohang : 's', haqida: str(x.haqida, 200), telefon: telefon(x.telefon) || '', manzil: str(x.manzil, 200), sayt: /^https?:\/\/[^\s"'<>]{4,200}$/.test(x.sayt) ? x.sayt : '', ishVaqti: str(x.ishVaqti, 40), belgi: str(x.belgi, 4), rang: /^#[0-9a-f]{6}$/i.test(x.rang) ? x.rang : RANGLAR[0], logo: son(x.logo, 0, 7), logoRasm: rasm(x.logoRasm), logoTayyor: rasm(x.logoTayyor), banner: rasm(x.banner), bannerYoq: !!x.bannerYoq, matnlar: {} };
   if (!c.tillar.length) c.tillar = ['uz']; if (!c.qismlar.length) c.qismlar = [...TURLAR[tur].qismlar];
   for (const k of OZGARADI) for (const t of TILLAR) { const v = str(x.matnlar?.[k]?.[t], k.startsWith('b_') ? 40 : 600); if (v) (c.matnlar[k] ||= {})[t] = v; }
+  { const o = str(x.obuna, 60).replace(/^(https?:\/\/)?t\.me\//i, '').replace(/^@/, ''); c.obuna = /^[a-z]\w{4,31}$/i.test(o) ? '@' + o : ''; } { const s = new Set(); c.bolimlar = arr(x.bolimlar, 12).map(b => bolimTozala(b, s)).filter(Boolean); }
   c.savollar = arr(x.savollar, 30).map(s => ({ s: str(s.s, 200), j: str(s.j, 1500) })).filter(s => s.s && s.j);
   c.dokon = { mahsulotlar: arr(d.mahsulotlar, 500).map(m => ({ id: id(m.id, bor), nom: str(m.nom, 100), narx: son(m.narx, 0, 1e10), bolim: str(m.bolim, 40), tavsif: str(m.tavsif, 600), rasm: rasm(m.rasm), qoldiq: qol(m.qoldiq), turlar: arr(m.turlar, 20).map(t => ({ id: id(t.id, bor), nom: str(t.nom, 40), narx: son(t.narx, 0, 1e10, 0), qoldiq: qol(t.qoldiq) })).filter(t => t.nom), ...(m.yashirin ? { yashirin: true } : {}), ...(m.namuna ? { namuna: true } : {}) })).filter(m => m.nom),
     yetkazish: ['pullik', 'bepul', 'yoq'].includes(d.yetkazish) ? d.yetkazish : 'yoq', yetNarx: son(d.yetNarx, 0, 1e9), bepulDan: son(d.bepulDan, 0, 1e10), olibKetish: !!d.olibKetish || d.yetkazish === 'yoq', engKam: son(d.engKam, 0, 1e10), karta: /^\d{16}$/.test(String(d.karta || '').replace(/\s/g, '')) ? String(d.karta).replace(/\s/g, '') : '', kartaEga: str(d.kartaEga, 60),
@@ -108,6 +111,8 @@ export function tozala(x) {
 // Ishga tushirishdan oldin nima yetishmaydi
 export function kamchilik(c) {
   const k = [], b = q => c.qismlar.includes(q);
+  if (taqiqCfg(c)) k.push({ id: 'nom', og: 1, taqiq: true, m: ["Bunday bot yarata olmaymiz.", "Такого бота создать не можем.", "We can't create this bot."] });
+  if (b('bolimlar')) { const y = (c.bolimlar || []).find(bolimKam); if (y || !c.bolimlar?.length) k.push({ id: 'bolimlar', og: 1, m: y ? [`"${y.nom}" bo'limini to'ldiring`, `Заполните раздел «${y.nom}»`, `Fill in the "${y.nom}" section`] : ["Kamida bitta bo'lim qo'shing", "Добавьте хотя бы один раздел", "Add at least one section"] }); if ((c.bolimlar || []).some(x => x.namuna)) k.push({ id: 'bolimlar', m: ["Bo'limlarda namuna matn turibdi, o'zingiznikini yozing", "В разделах остались примеры, замените их своими", "The sections still have sample text, replace it with yours"] }); }
   if (!c.nom) k.push({ id: 'nom', og: 1, m: ["Botga nom bering", "Дайте боту имя", "Give the bot a name"] });
   if (b('katalog') && !c.dokon.mahsulotlar.length) k.push({ id: 'mahsulotlar', og: 1, m: ["Kamida bitta mahsulot qo'shing", "Добавьте хотя бы один товар", "Add at least one product"] });
   if (b('yozilish') && !c.navbat.xizmatlar.length) k.push({ id: 'xizmatlar', og: 1, m: ["Kamida bitta xizmat qo'shing", "Добавьте хотя бы одну услугу", "Add at least one service"] });
@@ -126,17 +131,24 @@ const KAL = {
   ariza: /ariza|anketa|so'rovnoma|ro'yxat|yig'|kurs|ishga|vakansiya|murojaat|shikoyat|заявк|анкет|опрос|курс|ваканс|жалоб|обращен|form|request|apply|survey|sign.?up|course|job/i,
 };
 const SOHA_KAL = [['gul', /gul|guldasta|цвет|букет|flower/i], ['kiyim', /kiyim|libos|ko'ylak|poyabzal|oyoq|одежд|обув|cloth|shoe|wear/i], ['ovqat', /ovqat|taom|osh\b|lavash|kafe|restoran|fast.?food|pitsa|tort|shirinlik|non\b|еда|кафе|ресторан|пицц|торт|food|cafe|pizza|cake|restaurant/i], ['kosmetika', /kosmetika|atir|krem|космет|парфюм|cosmet|perfume/i], ['texnika', /texnika|telefon do|quloqchin|gadjet|kompyuter do|техник|наушник|гаджет|electronic|gadget/i], ['sartarosh', /sartarosh|barber|soch|барбер|парикмах/i], ['salon', /salon|manik|go'zallik|kosmetolog|маник|красот|beauty|nail/i], ['shifokor', /shifokor|doktor|klinika|stomatolog|tish|врач|клиник|зуб|doctor|dentist|clinic/i], ['avto', /avtoservis|mashina|moy\b|avto|авто|машин|car\b/i], ['dars', /repetitor|dars|maslahat|репетитор|урок|консульт|lesson|tutor/i], ['kurs', /kurs|o'quv markaz|курс|учебн|course/i], ['tamir', /ta'?mir|usta|santexnik|elektrik|ремонт|мастер|сантех|repair|plumb/i], ['ish', /ishga|vakansiya|xodim|rezyume|ваканс|резюме|работ|job|hiring/i]];
-const KEYIN = /test|viktorina|quiz|konkurs|obuna|kino|тест|викторин|конкурс|подписк|giveaway|subscri/i;
+const KEYIN = /video|dublyaj|musiqa|qo'shiq|yuklab|yuklovchi|музык|скачив|music|download/i; // Botxona media fayl bilan ishlamaydi
+// Qismlar va soha ma'lum bo'lsa, botni tayyor bo'laklardan yig'adi. Qoida ham, AI ham shu yerdan o'tadi
+export function yigQismdan(q, soha, til) {
+  const tur = q.length === 1 ? { katalog: 'dokon', yozilish: 'navbat', ariza: 'ariza' }[q[0]] || 'maxsus' : 'maxsus'; // bir nechta qism aralashsa - maxsus
+  const c = yangiBot(tur, til); if (q.length) c.qismlar = Object.keys(QISMLAR).filter(k => q.includes(k) || k === 'savollar');
+  if (soha) { const bor = SOHALAR[tur].some(x => x.id === soha); sohaQoy(c, soha, til); if (!bor) c.soha = null; } return c;
+}
+const olib = (q, k) => { const i = q.indexOf(k); if (i >= 0) q.splice(i, 1); };
+export const sohaTop = s => SOHA_KAL.find(([, r]) => r.test(String(s).replace(/[‘’ʻʼ`]/g, "'")))?.[0] || null;
 export function goyaTushun(s, til = 'uz') {
   s = String(s).slice(0, 500).replace(/[‘’ʻʼ`]/g, "'");
+  s = s.replace(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?/gi, ' '); // havoladagi so'zlar g'oya emas
   const q = Object.keys(KAL).filter(k => KAL[k].test(s)); let soha = SOHA_KAL.find(([, r]) => r.test(s))?.[0] || null;
   if (soha && !q.length) q.push(SOHALAR.dokon.some(x => x.id === soha) ? 'katalog' : SOHALAR.navbat.some(x => x.id === soha) ? 'yozilish' : 'ariza');
-  // "gul do'konida buyurtma" - do'kon; "soatga yozilish" bilan aralashsa ikkalasi
-  const tur = q.length === 1 ? { katalog: 'dokon', yozilish: 'navbat', ariza: 'ariza' }[q[0]] : 'maxsus';
-  const c = yangiBot(tur, til); if (q.length) c.qismlar = Object.keys(QISMLAR).filter(k => q.includes(k) || k === 'savollar');
-  if (soha) { const bor = SOHALAR[tur].some(x => x.id === soha); sohaQoy(c, soha, til); if (!bor) c.soha = null; }
+  const bt = bolimTurlari(s); if (bt.length) { if (!/ariza|anketa|заявк|анкет|request|apply/i.test(s)) olib(q, 'ariza'); if (!/navbat|yozil|bron|запис|book|appoint/i.test(s)) olib(q, 'yozilish'); if (!/do'?kon|sot|buyurtma|магазин|прода|shop|sell/i.test(s)) olib(q, 'katalog'); q.push('bolimlar'); }
+  const c = yigQismdan(q, soha, til); if (bt.length) c.bolimlar = bt.slice(0, 6).map(t => bolimNamuna(t, til));
   const nom = s.match(/["«“]([^"»”]{2,40})["»”]/)?.[1]; if (nom) c.nom = nom;
-  return { cfg: c, tushundi: q.length > 0, keyin: !q.length && KEYIN.test(s) };
+  return { cfg: c, tushundi: q.length > 0, keyin: KEYIN.test(s) && !/do'?kon|sot|ta'?mir/i.test(s) };
 }
 
 // ---------- yozib tahrirlash: "yetkazish narxini 20 ming qil" ----------

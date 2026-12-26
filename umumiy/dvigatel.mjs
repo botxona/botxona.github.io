@@ -2,6 +2,7 @@
 // ctx = { cfg, api(method, params), ombor, hozir(), tarif: { belgi, kutadi } }
 import { esc, pul, kes, kun, kunBoshi, kunNomi, soat, haftaKuni, daq, telefon, TILLAR, yangiId } from './vosita.mjs';
 import { matn } from './matn.mjs';
+import { bolimMenyu, bolimBos, bolimYoz, taklif } from './bolim.mjs';
 
 const TIL_NOMI = { uz: 'O‘zbekcha', ru: 'Русский', en: 'English' };
 const MAX_TURDOSH = 99, SAHIFA = 8;
@@ -57,7 +58,7 @@ class Suhbat {
       if (this.cb) return this.javob();
       return this.ctx.api('sendMessage', { chat_id: this.msg.chat.id, text: this.t('kutish') });
     }
-    if (!u) { u = { id: this.kim.id, til: this.cfg.tillar.length === 1 ? this.cfg.tillar[0] : null, holat: null, savat: [], birinchi: this.hozir }; }
+    if (!u) { this.yangi = true; u = { id: this.kim.id, til: this.cfg.tillar.length === 1 ? this.cfg.tillar[0] : null, holat: null, savat: [], birinchi: this.hozir }; }
     u.ism = kes([this.kim.first_name, this.kim.last_name].filter(Boolean).join(' ') || 'Mijoz', 60); u.username = this.kim.username || null; u.toxtatgan = false; u.oxirgi = this.hozir;
     if (u.holat && this.hozir - u.holat.vaqt > 864e5) u.holat = null;
     this.u = u; this.til = u.til && this.cfg.tillar.includes(u.til) ? u.til : this.tilTop();
@@ -97,8 +98,9 @@ class Suhbat {
     if (bor(c, 'katalog')) { t.push([this.tug('b_katalog', 'kat')]); const s = this.tug('b_savat', 'sav'); if (n) s.text += ` (${n})`; t.push([s, this.tug('b_buyurtmalarim', 'buy')]); }
     if (bor(c, 'yozilish')) t.push([this.tug('b_yozilish', 'y'), this.tug('b_yozilishlarim', 'ym')]);
     if (bor(c, 'ariza')) t.push([this.tug('b_ariza', 'a')]);
+    if (bor(c, 'bolimlar')) t.push(...bolimMenyu(this));
     const p = []; if (bor(c, 'savollar') && c.savollar?.length) p.push(this.tug('b_savollar', 'f'));
-    p.push(this.tug('b_aloqa', 'al')); t.push(p);
+    p.push(this.tug('b_aloqa', 'al')); t.push(p); if (c.sayt) t.push([{ text: this.t('b_sayt'), url: c.sayt, _tahrir: 'matn:b_sayt' }]);
     if (c.tillar.length > 1) t.push([this.tug('b_til', 'til')]);
     const haqida = c.haqida ? esc(c.haqida) + '\n' : '';
     const text = salom ? this.t('salom', { ism: this.u.ism.split(' ')[0], nom: c.nom, haqida }) + (this.ctx.tarif?.belgi ? this.t('botxona') : '') : this.t('menyu');
@@ -111,6 +113,8 @@ class Suhbat {
   tilSora() { return this.ekran(this.t('til_tanla'), this.cfg.tillar.map(x => [{ text: TIL_NOMI[x], callback_data: 'til:' + x }])); }
 
   async yozildi(m, s) {
+    if (/^\/start k_/.test(s)) await taklif(this, s);
+    if (!/^\/admin/.test(s) && !await this.obunami()) return this.obunaSora();
     if (/^\/start/.test(s)) { await this.o.hodisa('start'); if (!this.u.til) return this.tilSora(); return this.menyu(true); }
     if (/^\/admin/.test(s) && await this.o.rol(this.u.id)) {
       const b = await this.o.bugun(); return this.yubor(this.te('e_bugun', { a: b.odam, b: b.ish, c: pul(b.summa, this.cfg.egaTil) }));
@@ -126,6 +130,7 @@ class Suhbat {
       if (h.k === 'yoz' && h.qadam === 'ok' && s) return this.yozXulosa();
       if (h.k === 'ar') return this.arizaJavob(m, s);
       if (h.k === 'chat') return this.chatga(m, s);
+      if (h.k === 'z') return bolimYoz(this, s);
     }
     if (m.photo || m.document) { const r = (await this.o.yozuvlar({ odam: this.u.id, tur: 'buyurtma', holat: ['tolov'], soni: 1 }))[0]; if (r) return this.chek(r, m); }
     if (s && !s.startsWith('/')) {
@@ -148,8 +153,10 @@ class Suhbat {
   async bosildi(d) {
     const [k, a, b] = d.split(':');
     if (k === 'd') return this.egaQaror(+a, b);
+    if (k === 'ob') { if (!await this.obunami()) return this.javob(this.t('z_obunayoq'), true); return this.menyu(true); }
+    if (!await this.obunami()) return this.obunaSora();
     if (k !== 'sq' && k !== 'mq') await this.o.hodisa('tugma', k);
-    if (!['pr', 'ok', 'rt', 'yok', 'at', 'ao', 'ab', 'aok'].includes(k) && this.u.holat && !k.startsWith('y')) this.holat(null);
+    if (!['pr', 'ok', 'rt', 'yok', 'at', 'ao', 'ab', 'aok'].includes(k) && this.u.holat && !k.startsWith('y') && k !== 'ze') this.holat(null);
     const c = this.cfg;
     switch (k) {
       case 'm': return this.menyu();
@@ -160,6 +167,7 @@ class Suhbat {
       case 'fj': { const f = c.savollar?.[+a]; if (!f) return this.eski(); return this.ekran(`<b>${esc(f.s)}</b>\n${esc(f.j)}`, [[this.tug('b_orqaga', 'f'), this.tug('b_yoz', 'chat')], this.orqa], { tahrir: 'savol:' + a }); }
       case 'x': return;
     }
+    if (/^z\w?$/.test(k)) return bolimBos(this, d);
     if (bor(c, 'katalog')) switch (k) {
       case 'kat': return this.katalog();
       case 'k': return this.bolim(+a, +b || 0);
@@ -199,6 +207,12 @@ class Suhbat {
     }
     return this.eski();
   }
+  // Kanalga obuna sharti. Telegram javob bermasa yoki bot kanalda admin bo'lmasa odam to'silmaydi
+  async obunami() {
+    const k = this.cfg.obuna; if (!k || await this.o.rol(this.u.id)) return true; if (this.u.obuna && this.hozir - this.u.obuna < 36e5) return true;
+    try { const a = await this.ctx.api('getChatMember', { chat_id: k, user_id: this.u.id }); if (a?.status && (['left', 'kicked'].includes(a.status) || (a.status === 'restricted' && !a.is_member))) return false; } catch (e) { if (e.code === 403) return true; } this.u.obuna = this.hozir; return true;
+  }
+  obunaSora() { const k = this.cfg.obuna; return this.yubor(this.t('z_obuna', { s: k }), [[{ text: k, url: 'https://t.me/' + k.slice(1) }], [this.tug('z_tekshir', 'ob')]]); }
   async eski() { await this.javob(this.t('eskirgan')); return this.menyu(); }
 
   aloqa() {
@@ -551,6 +565,7 @@ export async function mijozgaYoz(ctx, odam, s) {
 // Vaqti kelgan ishlar: eslatma va to'lanmagan buyurtma
 export async function vaqtli(ctx) {
   const h = ctx.hozir(), { cfg, ombor: o } = ctx, yubor = async (r, k, v) => { const u = await o.odam(r.odam), til = u?.til && cfg.tillar.includes(u.til) ? u.til : cfg.tillar[0]; try { await ctx.api('sendMessage', { chat_id: r.odam, text: matn(cfg, k, til, v), parse_mode: 'HTML', ...(r.tur === 'yozilish' ? { reply_markup: { inline_keyboard: [[{ text: matn(cfg, 'b_kochir', til), callback_data: 'yc:' + r.id }, { text: matn(cfg, 'b_bekor', til), callback_data: 'yb:' + r.id }]] } } : {}) }); } catch { } };
+  for (const e of await o.eslVaqti(h)) { const u = await o.odam(e.odam), til = u?.til && cfg.tillar.includes(u.til) ? u.til : cfg.tillar[0]; if (cfg.qismlar.includes('bolimlar') && !u?.toxtatgan) try { await ctx.api('sendMessage', { chat_id: e.odam, text: '⏰ ' + esc(e.matn), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: matn(cfg, 'b_menyu', til), callback_data: 'm' }]] } }); } catch { } }
   if (cfg.navbat?.eslatma !== false) for (const r of await o.yozuvlar({ tur: 'yozilish', holat: ['qabul'], adan: h, agacha: h + 864e5, soni: 500 })) {
     const e = r.data.esl || {}, q = r.data.a - h, v = { soat: soat(r.data.a), xizmat: esc(r.data.xizmat), usta: r.data.ustaIsm && cfg.navbat?.ustalar.length > 1 ? '\n' + esc(r.data.ustaIsm) : '' };
     if (q <= 36e5) { if (!e.s) { await o.dataQosh(r.id, { esl: { k: 1, s: 1 } }); if (q > 10 * 60e3 && r.data.a - r.vaqt > 2 * 36e5) await yubor(r, 'eslatma_soat', v); } }

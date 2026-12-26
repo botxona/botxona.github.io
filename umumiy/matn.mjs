@@ -31,6 +31,7 @@ export const MATN = {
   b_yozilishlarim: ["🗓 Yozilishlarim", "🗓 Мои записи", "🗓 My bookings"],
   b_ariza: ["📝 Ariza qoldirish", "📝 Оставить заявку", "📝 Send a request"],
   b_savollar: ["❓ Savol va javoblar", "❓ Вопросы и ответы", "❓ Questions"],
+  b_sayt: ["🌐 Saytimiz", "🌐 Наш сайт", "🌐 Our website"],
   b_aloqa: ["📞 Aloqa", "📞 Контакты", "📞 Contacts"],
   b_yoz: ["💬 Savol yozish", "💬 Написать нам", "💬 Message us"],
   b_til: ["🌐 Til", "🌐 Язык", "🌐 Language"],
@@ -109,6 +110,17 @@ export const MATN = {
   b_yubor: ["✅ Yuborish", "✅ Отправить", "✅ Send"],
   rasm: ["rasm", "фото", "photo"], xaritada: ["xaritada", "на карте", "on the map"],
 
+  z_bosh: ["Hozircha bo'sh.", "Пока пусто.", "Nothing here yet."], z_jami: ["Jami", "Итого", "Total"], z_qosh: ["➕ Qo'shish", "➕ Добавить", "➕ Add"], z_ochir: ["✖ O'chirish", "✖ Удалить", "✖ Delete"],
+  z_harkun: ["har kuni", "каждый день", "every day"], z_eslyoq: ["Eslatma yo'q.", "Напоминаний нет.", "No reminders."], z_eslok: ["✅ Eslataman: {s}", "✅ Напомню: {s}", "✅ I'll remind you: {s}"], z_nima: ["Nimani eslatay? Yozing.", "О чём напомнить? Напишите.", "What should I remind you about? Type it."],
+  z_qachon: ["Qachon eslatay? Tugmani bosing yoki soatni yozing, masalan 18:30.", "Когда напомнить? Нажмите кнопку или напишите время, например 18:30.", "When? Tap a button or type a time, such as 18:30."], z_m10: ["10 daqiqa", "10 минут", "10 min"], z_s1: ["1 soat", "1 час", "1 hour"], z_s3: ["3 soat", "3 часа", "3 hours"], z_e9: ["Ertaga 09:00", "Завтра в 09:00", "Tomorrow 09:00"], z_h9: ["Har kuni 09:00", "Ежедневно 09:00", "Daily 09:00"], z_h20: ["Har kuni 20:00", "Ежедневно 20:00", "Daily 20:00"],
+  z_yoz: ["Yozing, saqlab qo'yaman.", "Напишите, я сохраню.", "Type it and I'll save it."], z_yozson: ["Nima va qancha? Masalan: non 5 ming", "Что и сколько? Например: хлеб 5 тыс", "What and how much? Example: bread 5000"], z_qaysi: ["Qaysi birini o'chiray?", "Что удалить?", "Which one should I delete?"], z_kop: ["Joy to'ldi. Avval keraksizini o'chiring.", "Место закончилось. Сначала удалите лишнее.", "It's full. Delete something first."],
+  z_nsavol: ["{n} ta savol", "Вопросов: {n}", "{n} questions"], z_boshla: ["▶️ Boshlash", "▶️ Начать", "▶️ Start"], z_togri: ["✅ To'g'ri!", "✅ Верно!", "✅ Correct!"], z_xato: ["❌ To'g'ri javob: {s}", "❌ Правильный ответ: {s}", "❌ Correct answer: {s}"], z_natija: ["Natija: {a} / {b}", "Результат: {a} / {b}", "Score: {a} / {b}"], z_qayta: ["🔁 Qaytadan", "🔁 Ещё раз", "🔁 Again"], z_yana: ["🎲 Yana", "🎲 Ещё", "🎲 Another"],
+  z_hisobxato: ["hisoblab bo'lmadi", "не получилось посчитать", "couldn't calculate"], z_matnyoz: ["Matn bilan yozing.", "Напишите текстом.", "Please type text."], z_shahar: ["Shaharni tanlang:", "Выберите город:", "Choose a city:"], z_uzildi: ["Hozir ma'lumot ololmadim. Birozdan keyin urinib ko'ring.", "Сейчас не удалось получить данные. Попробуйте позже.", "I couldn't get the data. Please try again shortly."], z_namuna: ["Haqiqiy botda shu yerda jonli ma'lumot chiqadi.", "В настоящем боте здесь будут живые данные.", "Live data appears here in the real bot."],
+  z_ai: ["Yozing, javob beraman. AI xato qilishi mumkin.", "Пишите, я отвечу. ИИ может ошибаться.", "Type and I'll answer. AI can make mistakes."], z_ainamuna: ["Haqiqiy botda shu yerda AI javob beradi.", "В настоящем боте здесь ответит ИИ.", "In the real bot, AI answers here."], z_ailimit: ["Bugungi AI javoblari tugadi. Ertaga davom etamiz.", "Ответы ИИ на сегодня закончились. Продолжим завтра.", "Today's AI answers have run out. Let's continue tomorrow."],
+  z_taqiq: ["Bu mavzuda yordam bera olmayman.", "С этой темой помочь не могу.", "I can't help with this topic."], z_yordam: ["Sizga og'ir bo'layotganga o'xshaydi. Yolg'iz qolmang: hoziroq yaqin odamingizga ayting yoki 103 ga qo'ng'iroq qiling.", "Похоже, вам сейчас очень тяжело. Не оставайтесь одни: скажите близкому человеку прямо сейчас или позвоните 103.", "It sounds like you're going through a lot. Please don't stay alone: tell someone close to you now, or call 103."],
+  z_gacha: ["Muddati: {s} gacha", "До {s}", "Until {s}"], z_qatnash: ["Qatnashchilar: {n}", "Участников: {n}", "Participants: {n}"], z_siz: ["Siz qatnashyapsiz. Taklif qilganlaringiz: {n}", "Вы участвуете. Приглашено вами: {n}", "You're in. People you invited: {n}"], z_kir: ["🎁 Qatnashaman", "🎁 Участвую", "🎁 Join"], z_tugadi: ["Konkurs tugagan.", "Конкурс завершён.", "This giveaway has ended."], z_golib: ["🏆 G'olibni aniqlash", "🏆 Выбрать победителя", "🏆 Draw a winner"], z_golibi: ["🏆 G'olib: {s}\nTaklif qilganlari: {n}", "🏆 Победитель: {s}\nПригласил: {n}", "🏆 Winner: {s}\nInvited: {n}"], z_yanagolib: ["🔁 Boshqasini tanlash", "🔁 Выбрать другого", "🔁 Draw again"],
+  z_obuna: ["Botdan foydalanish uchun {s} kanaliga obuna bo'ling.", "Чтобы пользоваться ботом, подпишитесь на канал {s}.", "Subscribe to {s} to use the bot."], z_tekshir: ["✅ Obuna bo'ldim", "✅ Я подписался", "✅ I've subscribed"], z_obunayoq: ["Hali obuna bo'lmagansiz.", "Вы ещё не подписались.", "You haven't subscribed yet."],
+
   savol_tanla: ["Savolni tanlang:", "Выберите вопрос:", "Choose a question:"],
   chat_yoz: ["Savolingizni yozing, egasiga yetkazaman.", "Напишите вопрос, я передам.", "Type your question and I'll pass it on."],
   chat_ketdi: ["Yetkazdim. Javob shu yerga keladi.", "Передал. Ответ придёт сюда.", "Passed on. The reply will come here."],
@@ -135,7 +147,7 @@ export const MATN = {
   e_bugun: ["<b>Bugun</b>\nYangi odam: {a}\nYangi ish: {b}\nQabul qilingan summa: {c}", "<b>Сегодня</b>\nНовых людей: {a}\nНовых заявок: {b}\nПринято на сумму: {c}", "<b>Today</b>\nNew people: {a}\nNew requests: {b}\nAccepted total: {c}"],
   mijoz: ["Mijoz", "Клиент", "Customer"], tel: ["Telefon", "Телефон", "Phone"], manzil: ["Manzil", "Адрес", "Address"], olib_ketadi: ["O'zi olib ketadi", "Самовывоз", "Pick up"], usta: ["Usta", "Мастер", "Specialist"],
 };
-export const OZGARADI = ['salom', 'menyu', 'buyurtma_ok', 'yozildi', 'ariza_ok', 'b_katalog', 'b_savat', 'b_buyurtmalarim', 'b_yozilish', 'b_yozilishlarim', 'b_ariza', 'b_savollar', 'b_aloqa', 'savol_tanla', 'bolim', 'mahsulot_tanla', 'xizmat_tanla', 'usta_tanla', 'kun_tanla', 'chat_yoz', 'savat_bosh', 'tushunmadim'];
+export const OZGARADI = ['salom', 'menyu', 'buyurtma_ok', 'yozildi', 'ariza_ok', 'b_katalog', 'b_savat', 'b_buyurtmalarim', 'b_yozilish', 'b_yozilishlarim', 'b_ariza', 'b_savollar', 'b_aloqa', 'b_sayt', 'savol_tanla', 'bolim', 'mahsulot_tanla', 'xizmat_tanla', 'usta_tanla', 'kun_tanla', 'chat_yoz', 'savat_bosh', 'tushunmadim'];
 export function matnAsl(cfg, kalit, til) { const m = MATN[kalit]; return tanla(Array.isArray(m) ? m : (m[cfg.ohang] || m.s), til); }
 export function matn(cfg, kalit, til, v = {}) {
   const oz = cfg.matnlar?.[kalit]?.[til];
