@@ -14,7 +14,7 @@ export const TAQIQ = {
 const KIR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: "'", ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: "o'", қ: 'q', ғ: "g'", ҳ: 'h' };
 const OX = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', к: 'k', м: 'm', т: 't', в: 'b', н: 'h' };
 // Yashirib yozilgan ko'rinishlar: p.o.r.n, p0rn, kazinо (kirill o), порно -> porno
-function shakllar(s) {
+export function shakllar(s) {
   const a = String(s ?? '').normalize('NFKC').toLowerCase().replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '').replace(/[‘’ʻʼ`´]/g, "'").replace(/\s+/g, ' ');
   const bir = a.replace(/(?<![\p{L}\p{N}])(?:\p{L}[\s.\-_*|]{1,2}){2,}\p{L}(?![\p{L}\p{N}])/gu, x => x.replace(/[\s.\-_*|]/g, '')), leet = bir.replace(/(?<=\p{L})[013457@$]|[013457@$](?=\p{L})/gu, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' })[c]);
   const lot = bir.replace(/[а-яёўқғҳ]/g, c => KIR[c] ?? c), aralash = bir.replace(/(?=\p{L}*[a-z])(?=\p{L}*[а-я])\p{L}+/gu, w => w.replace(/[а-я]/g, c => OX[c] ?? c));
@@ -23,5 +23,5 @@ function shakllar(s) {
 // Taqiqlangan mavzu bo'lsa uning kaliti, bo'lmasa null
 export function taqiqTop(...matnlar) { for (const s of matnlar.flatMap(shakllar)) if (s) for (const k in TAQIQ) if (TAQIQ[k].r.some(x => x.test(s))) return k; return null; }
 // Butun bot sozlamasi: nomdan tortib oxirgi javobgacha. Rasmlar va xizmat kalitlari tashlanadi
-export function cfgMatni(c) { const q = [], y = (x, k) => { if (typeof x === 'string') { if (x && x.length < 5000 && !/^(data:|fayl:|#)/.test(x) && !['id', 'tur', 'rang', 'logoRasm', 'logoTayyor', 'banner', 'karta', 'telefon', 'dan', 'gacha'].includes(k)) q.push(x); } else if (x && typeof x === 'object') for (const i in x) y(x[i], Array.isArray(x) ? k : i); }; y(c, ''); return q; }
+export function cfgMatni(c) { const q = [], y = (x, k) => { if (typeof x === 'string') { if (x && x.length < 5000 && !/^(data:|fayl:|#)/.test(x) && !['id', 'tur', 'rang', 'logoRasm', 'logoTayyor', 'banner', 'karta', 'telefon', 'dan', 'gacha', 'amal', 'agar', 'ga', 'k', 'top', 'kunlikEkran'].includes(k)) q.push(x); } else if (x && typeof x === 'object') for (const i in x) y(x[i], Array.isArray(x) ? k : i); }; y(c, ''); return q; }
 export const taqiqCfg = c => taqiqTop(...cfgMatni(c));

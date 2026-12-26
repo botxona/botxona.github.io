@@ -4,7 +4,7 @@ export const QAYTAR = ['rad', 'bekor'], FAOL = ['yangi', 'qabul'];
 export const keyingiKun = (a, h) => a + Math.max(1, Math.floor((h - a) / 864e5) + 1) * 864e5;
 const nus = x => x == null ? null : structuredClone(x);
 export function xotira({ hozir, egaChat = null, rollar = {} }) {
-  const odamlar = new Map(), yoz = [], son = new Map(), bog = new Map(), hod = [], chat = [], esl = []; let eid = 0;
+  const odamlar = new Map(), yoz = [], son = new Map(), bog = new Map(), hod = [], chat = [], esl = [], kv = new Map(), fay = [], azo = []; let eid = 0;
   const qosh = (band, ish) => { for (const k in band || {}) son.set(k, Math.max(0, (son.get(k) || 0) + ish * band[k])); };
   return {
     odamlar, yoz, chat, hod, son,
@@ -13,6 +13,10 @@ export function xotira({ hozir, egaChat = null, rollar = {} }) {
     sanaQosh: (k, n = 1) => { son.set(k, (son.get(k) || 0) + n); }, sanoqlar: p => [...son].filter(([k, n]) => k.startsWith(p) && n > 0).map(([k, n]) => ({ k, n })),
     eslQosh: e => { esl.push({ ...e, id: ++eid }); }, eslRoyxat: odam => nus(esl.filter(e => e.odam === odam).sort((a, b) => a.a - b.a)), eslOchir: (id, odam) => { const i = esl.findIndex(e => e.id === id && e.odam === odam); if (i >= 0) esl.splice(i, 1); },
     eslVaqti: h => { const q = nus(esl.filter(e => e.a <= h)); for (const x of q) { const i = esl.findIndex(e => e.id === x.id); if (x.har) esl[i].a = keyingiKun(x.a, h); else esl.splice(i, 1); } return q; },
+    kv: k => nus(kv.get(k)), kvQoy: (k, v) => { if (v == null) kv.delete(k); else kv.set(k, nus(v)); }, kvTop: (p, m) => [...kv].filter(([k, x]) => k.startsWith(p) && x?.v?.[m] > 0).map(([k, x]) => ({ k, n: x.v[m] })).sort((a, b) => b.n - a.n).slice(0, 10), kvlar: p => [...kv].filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ k, v: nus(v) })),
+    faylQosh: (b, f) => { const kod = String(Math.max(0, ...fay.filter(x => x.bolim === b && /^\d{1,9}$/.test(x.kod)).map(x => +x.kod)) + 1), id = ++eid; fay.push({ id, bolim: b, kod, tur: f.tur, fid: f.fid, nom: f.nom || '' }); return { id, kod }; }, faylKod: (b, id, kod) => { if (fay.some(x => x.bolim === b && x.kod === kod && x.id !== id)) return false; const f = fay.find(x => x.bolim === b && x.id === id); if (f) f.kod = kod; return !!f; },
+    faylTop: (b, kod) => nus(fay.find(x => x.bolim === b && x.kod === kod)), faylId: (b, id) => nus(fay.find(x => x.bolim === b && x.id === id)), faylSoni: b => fay.filter(x => x.bolim === b).length, faylRoyxat: (b, d, n) => nus(fay.filter(x => x.bolim === b).reverse().slice(d, d + n)), faylQidir: (b, s) => nus(fay.filter(x => x.bolim === b && x.nom.toLowerCase().includes(s)).slice(0, 8)), faylOchir: (b, id) => { const i = fay.findIndex(x => x.bolim === b && x.id === id); if (i >= 0) fay.splice(i, 1); },
+    azolik: (b, o) => nus(azo.find(x => x.bolim === b && x.odam === o)), azoChat: (c, o) => nus(azo.filter(x => x.chat === c && x.odam === o).sort((a, b) => b.gacha - a.gacha)[0]), azoQoy: a => { const i = azo.findIndex(x => x.bolim === a.bolim && x.odam === a.odam); if (i >= 0) azo[i] = nus(a); else azo.push(nus(a)); }, azoOchir: (b, o) => { const i = azo.findIndex(x => x.bolim === b && x.odam === o); if (i >= 0) azo.splice(i, 1); }, azoVaqti: h => nus(azo.filter(x => x.gacha <= h && (!x.ogoh || x.gacha <= hozir()))),
     ishlatilgan: k => son.get(k) || 0, hodisa: (t, k) => { hod.push([t, k]); },
     yozuvQosh(r) {
       const e = yoz.find(x => x.kod === r.kod); if (e) return { ok: true, id: e.id, dup: true };

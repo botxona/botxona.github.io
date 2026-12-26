@@ -1,8 +1,10 @@
 // Bot dvigateli. Brauzerdagi telefon ham, haqiqiy bot ham aynan shu fayl bilan ishlaydi.
 // ctx = { cfg, api(method, params), ombor, hozir(), tarif: { belgi, kutadi } }
+import { topTogri } from './topuvchi.mjs';
 import { esc, pul, kes, kun, kunBoshi, kunNomi, soat, haftaKuni, daq, telefon, TILLAR, yangiId } from './vosita.mjs';
 import { matn } from './matn.mjs';
 import { bolimMenyu, bolimBos, bolimYoz, taklif } from './bolim.mjs';
+import { ssenKunlik } from './ssen.mjs'; import { xonaOzgardi, qoshilish, tolovOldi, tolandi, kodBilan, havolaBilan, kattaQabul, azolikVaqti, guruhNazorat } from './maxsus.mjs';
 
 const TIL_NOMI = { uz: 'O‘zbekcha', ru: 'Русский', en: 'English' };
 const MAX_TURDOSH = 99, SAHIFA = 8;
@@ -40,14 +42,18 @@ class Suhbat {
   t(k, v) { return matn(this.cfg, k, this.til, v); }
   te(k, v) { return matn(this.cfg, k, this.cfg.egaTil || 'uz', v); }
   tug(k, data, v) { return { text: this.t(k, v), callback_data: data, _tahrir: 'matn:' + k }; }
+  id() { return yangiId() + yangiId(); }
   get orqa() { return [this.tug('b_menyu', 'm')]; }
 
   async yur() {
+    if (this.up.chat_join_request) return qoshilish(this.ctx, this.up.chat_join_request); if (this.up.pre_checkout_query) return tolovOldi(this.ctx, this.up.pre_checkout_query);
+    if (this.up.edited_message) { const m = this.up.edited_message; if (m.chat.type !== 'private' && m.from && !await this.o.rol(m.from.id)) await guruhNazorat(this, m); return; }
     if (this.up.my_chat_member) {
-      const c = this.up.my_chat_member; if (c.chat.type !== 'private') return;
+      const c = this.up.my_chat_member; if (c.chat.type !== 'private') return xonaOzgardi(this.ctx, c);
       const u = await this.o.odam(c.from.id); if (u) { u.toxtatgan = c.new_chat_member.status === 'kicked'; await this.o.odamSaqla(u); }
       return;
     }
+    if (this.up.message?.sender_chat && this.msg.chat.type !== 'private') return guruhNazorat(this, this.up.message);
     if (!this.kim || this.kim.is_bot || !this.msg) return;
     if (this.msg.chat.type !== 'private') return this.guruh();
     let u = await this.o.odam(this.kim.id);
@@ -93,7 +99,7 @@ class Suhbat {
 
   // ---------- menyu ----------
   async menyu(salom) {
-    this.holat(null);
+    this.holat(null); if (salom && this.u.fk) await havolaBilan(this); this.ega = bor(this.cfg, 'bolimlar') && await this.o.rol(this.u.id) === 'ega';
     const c = this.cfg, t = [], n = this.u.savat.reduce((a, x) => a + x.soni, 0);
     if (bor(c, 'katalog')) { t.push([this.tug('b_katalog', 'kat')]); const s = this.tug('b_savat', 'sav'); if (n) s.text += ` (${n})`; t.push([s, this.tug('b_buyurtmalarim', 'buy')]); }
     if (bor(c, 'yozilish')) t.push([this.tug('b_yozilish', 'y'), this.tug('b_yozilishlarim', 'ym')]);
@@ -113,7 +119,8 @@ class Suhbat {
   tilSora() { return this.ekran(this.t('til_tanla'), this.cfg.tillar.map(x => [{ text: TIL_NOMI[x], callback_data: 'til:' + x }])); }
 
   async yozildi(m, s) {
-    if (/^\/start k_/.test(s)) await taklif(this, s);
+    if (m.successful_payment) return tolandi(this, m.successful_payment);
+    if (/^\/start k_/.test(s)) await taklif(this, s); { const f = s.match(/^\/start f_([a-z0-9]{1,12})_(\d{1,12})$/); if (f) this.u.fk = [f[1], f[2]]; }
     if (!/^\/admin/.test(s) && !await this.obunami()) return this.obunaSora();
     if (/^\/start/.test(s)) { await this.o.hodisa('start'); if (!this.u.til) return this.tilSora(); return this.menyu(true); }
     if (/^\/admin/.test(s) && await this.o.rol(this.u.id)) {
@@ -130,10 +137,11 @@ class Suhbat {
       if (h.k === 'yoz' && h.qadam === 'ok' && s) return this.yozXulosa();
       if (h.k === 'ar') return this.arizaJavob(m, s);
       if (h.k === 'chat') return this.chatga(m, s);
-      if (h.k === 'z') return bolimYoz(this, s);
+      if (h.k === 'z') return bolimYoz(this, s, m);
     }
-    if (m.photo || m.document) { const r = (await this.o.yozuvlar({ odam: this.u.id, tur: 'buyurtma', holat: ['tolov'], soni: 1 }))[0]; if (r) return this.chek(r, m); }
+    if (m.photo || m.document) { const r = (await this.o.yozuvlar({ odam: this.u.id, holat: ['tolov'], soni: 1 }))[0]; if (r) return this.chek(r, m); }
     if (s && !s.startsWith('/')) {
+      if (bor(this.cfg, 'bolimlar') && (await kodBilan(this, s) || await topTogri(this, s))) return;
       const f = this.savolTop(s); if (f) return this.yubor(`<b>${esc(f.s)}</b>\n${esc(f.j)}`, [[this.tug('b_yoz', 'chat')], this.orqa]);
       if (bor(this.cfg, 'katalog') && s.trim().length >= 3) {
         const q = s.trim().toLowerCase(), top = this.cfg.dokon.mahsulotlar.filter(x => !x.yashirin && x.nom.toLowerCase().includes(q)).slice(0, 8);
@@ -156,7 +164,7 @@ class Suhbat {
     if (k === 'ob') { if (!await this.obunami()) return this.javob(this.t('z_obunayoq'), true); return this.menyu(true); }
     if (!await this.obunami()) return this.obunaSora();
     if (k !== 'sq' && k !== 'mq') await this.o.hodisa('tugma', k);
-    if (!['pr', 'ok', 'rt', 'yok', 'at', 'ao', 'ab', 'aok'].includes(k) && this.u.holat && !k.startsWith('y') && k !== 'ze') this.holat(null);
+    if (!['pr', 'ok', 'rt', 'yok', 'at', 'ao', 'ab', 'aok'].includes(k) && this.u.holat && !k.startsWith('y') && k !== 'ze' && k !== 'zj' && k !== 'zc') this.holat(null);
     const c = this.cfg;
     switch (k) {
       case 'm': return this.menyu();
@@ -365,7 +373,7 @@ class Suhbat {
   async chek(r, m) {
     const f = m.photo?.at(-1)?.file_id || m.document?.file_id;
     const y = await this.o.holatOzgart(r.id, ['tolov'], 'yangi', null, { chek: f, chekHujjat: !m.photo }); if (!y) return this.menyu();
-    await this.yubor(this.t('buyurtma_ok', { id: r.id }), [this.orqa], { _tahrir: 'matn:buyurtma_ok' });
+    await (r.tur === 'obuna' ? this.yubor(this.t('v_chek'), [this.orqa]) : this.yubor(this.t('buyurtma_ok', { id: r.id }), [this.orqa], { _tahrir: 'matn:buyurtma_ok' }));
     const chat = await this.o.xabarChati();
     if (chat) try { await this.ctx.api(m.photo ? 'sendPhoto' : 'sendDocument', { chat_id: chat, [m.photo ? 'photo' : 'document']: f, caption: `#${r.id} · ${this.te('e_chek')}` }); } catch { }
     return this.egagaIsh(r.id);
@@ -496,7 +504,7 @@ class Suhbat {
     this.til = this.cfg.egaTil || 'uz';
     if (!await this.o.rol(this.kim.id)) return this.javob(this.te('e_ruxsat'), true);
     const r = await qaror(this.ctx, id, a, this.kim.first_name || '');
-    if (!r) await this.javob(this.te('e_hal'), true);
+    if (r?.xato) return this.javob(this.te('x_huquq'), true); if (!r) await this.javob(this.te('e_hal'), true);
     const y = r || await this.o.yozuv(id); if (!y) return;
     try { await this.ctx.api('editMessageText', { chat_id: this.msg.chat.id, message_id: this.msg.message_id, text: this.karta(y), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: { inline_keyboard: this.egaTug(y) } }); } catch { }
   }
@@ -514,7 +522,7 @@ class Suhbat {
   async guruh() {
     const rol = await this.o.rol(this.kim.id); this.til = this.cfg.egaTil || 'uz';
     if (this.cb) { if (this.cb.data?.startsWith('d:')) { const [, a, b] = this.cb.data.split(':'); await this.egaQaror(+a, b); } return this.javob(); }
-    if (!rol) return; const m = this.up.message;
+    const m = this.up.message; if (!rol || m.migrate_to_chat_id || m.new_chat_members || m.left_chat_member) return guruhNazorat(this, m);
     if (rol === 'ega' && /^\/shu_yerga/.test(m.text || '')) { await this.o.chatQoy(m.chat.id); return this.ctx.api('sendMessage', { chat_id: m.chat.id, text: this.te('e_guruh') }); }
     if (m.reply_to_message) await this.egaJavobi(m);
   }
@@ -533,7 +541,7 @@ export function ishKartasi(cfg, r) {
   const q = [`${t('e_' + r.tur)} <b>#${r.id}</b>`, ''];
   if (r.tur === 'buyurtma') q.push(S.hisobMatn({ q: d.q, promo: d.promo, yet: d.yet, jami: d.jami }, til), '', d.olish === 'yet' ? '📍 ' + S.joyMatn(d.joy, til) : '🏬 ' + t('olib_ketadi'));
   if (r.tur === 'yozilish') q.push(`<b>${kunNomi(kun(d.a), til)}, ${soat(d.a)}</b>`, esc(d.xizmat) + (d.narx ? ' · ' + pul(d.narx, til) : ''), d.ustaIsm ? `${t('usta')}: ${esc(d.ustaIsm)}` : null);
-  if (r.tur === 'ariza') q.push(S.arizaMatn(d.q, til));
+  if (['ariza', 'elon', 'obuna'].includes(r.tur)) q.push(S.arizaMatn(d.q, til));
   q.push(`👤 ${esc(d.ism)}`); if (d.tel) q.push('📱 ' + esc(d.tel));
   if (r.holat !== 'yangi') q.push('', `<b>${t('h_' + r.holat)}</b>${r.kim ? `, ${soat(r.ozgardi)} · ${esc(r.kim)}` : ''}`);
   return kesHtml(q.filter(x => x !== null).join('\n'));
@@ -541,6 +549,7 @@ export function ishKartasi(cfg, r) {
 export function egaTugmalari(cfg, r) {
   const til = cfg.egaTil || 'uz', b = a => ({ text: matn(cfg, 'eb_' + a, til), callback_data: `d:${r.id}:${a}` });
   if (r.holat === 'yangi') return [[b('q'), b('r')]];
+  if (r.holat === 'qabul' && ['elon', 'obuna'].includes(r.tur)) return [];
   if (r.holat === 'qabul') return r.tur === 'buyurtma' && r.data.olish === 'yet' ? [[b('y'), b('t')]] : [[b('t'), ...(r.tur === 'yozilish' ? [b('b')] : [])]];
   if (r.holat === 'yolda') return [[b('t')]];
   return [];
@@ -548,6 +557,7 @@ export function egaTugmalari(cfg, r) {
 const OTISH = { q: [['yangi'], 'qabul'], r: [['yangi', 'tolov'], 'rad'], b: [['qabul'], 'rad'], y: [['qabul'], 'yolda'], t: [['qabul', 'yolda'], 'tugadi'] };
 export async function qaror(ctx, id, a, kim) {
   const o = OTISH[a]; if (!o) return null;
+  if (a === 'q') { const y = await ctx.ombor.yozuv(id); if (y?.holat === 'yangi' && ['elon', 'obuna'].includes(y.tur)) return kattaQabul(ctx, y, kim); }
   const r = await ctx.ombor.holatOzgart(id, o[0], o[1], kim); if (!r) return null;
   const u = await ctx.ombor.odam(r.odam), til = u?.til && ctx.cfg.tillar.includes(u.til) ? u.til : ctx.cfg.tillar[0], t = (k, v) => matn(ctx.cfg, k, til, v);
   if (!(r.tur === 'ariza' && a === 't')) try {
@@ -565,11 +575,12 @@ export async function mijozgaYoz(ctx, odam, s) {
 // Vaqti kelgan ishlar: eslatma va to'lanmagan buyurtma
 export async function vaqtli(ctx) {
   const h = ctx.hozir(), { cfg, ombor: o } = ctx, yubor = async (r, k, v) => { const u = await o.odam(r.odam), til = u?.til && cfg.tillar.includes(u.til) ? u.til : cfg.tillar[0]; try { await ctx.api('sendMessage', { chat_id: r.odam, text: matn(cfg, k, til, v), parse_mode: 'HTML', ...(r.tur === 'yozilish' ? { reply_markup: { inline_keyboard: [[{ text: matn(cfg, 'b_kochir', til), callback_data: 'yc:' + r.id }, { text: matn(cfg, 'b_bekor', til), callback_data: 'yb:' + r.id }]] } } : {}) }); } catch { } };
-  for (const e of await o.eslVaqti(h)) { const u = await o.odam(e.odam), til = u?.til && cfg.tillar.includes(u.til) ? u.til : cfg.tillar[0]; if (cfg.qismlar.includes('bolimlar') && !u?.toxtatgan) try { await ctx.api('sendMessage', { chat_id: e.odam, text: '⏰ ' + esc(e.matn), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: matn(cfg, 'b_menyu', til), callback_data: 'm' }]] } }); } catch { } }
+  for (const e of await o.eslVaqti(h)) { const u = await o.odam(e.odam), til = u?.til && cfg.tillar.includes(u.til) ? u.til : cfg.tillar[0]; if (cfg.qismlar.includes('bolimlar') && !u?.toxtatgan) try { if (e.matn.startsWith('\u0001')) { const b = cfg.bolimlar.find(x => x.id === e.matn.slice(1) && x.tur === 'ssen' && x.kunlik); if (b) { const t = (k, v) => matn(cfg, k, til, v), tug = (k, d) => ({ text: t(k), callback_data: d }); await ssenKunlik(ctx, b, e.odam, { o, t, tug, orqa: [tug('b_menyu', 'm')] }); } else await o.eslOchir(e.id, e.odam); continue; } await ctx.api('sendMessage', { chat_id: e.odam, text: '⏰ ' + esc(e.matn), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: matn(cfg, 'b_menyu', til), callback_data: 'm' }]] } }); } catch { } }
+  await azolikVaqti(ctx);
   if (cfg.navbat?.eslatma !== false) for (const r of await o.yozuvlar({ tur: 'yozilish', holat: ['qabul'], adan: h, agacha: h + 864e5, soni: 500 })) {
     const e = r.data.esl || {}, q = r.data.a - h, v = { soat: soat(r.data.a), xizmat: esc(r.data.xizmat), usta: r.data.ustaIsm && cfg.navbat?.ustalar.length > 1 ? '\n' + esc(r.data.ustaIsm) : '' };
     if (q <= 36e5) { if (!e.s) { await o.dataQosh(r.id, { esl: { k: 1, s: 1 } }); if (q > 10 * 60e3 && r.data.a - r.vaqt > 2 * 36e5) await yubor(r, 'eslatma_soat', v); } }
     else if (!e.k && q > 20 * 36e5 && r.data.a - r.vaqt > 26 * 36e5) { await o.dataQosh(r.id, { esl: { k: 1 } }); await yubor(r, 'eslatma_kun', v); }
   }
-  for (const r of await o.yozuvlar({ tur: 'buyurtma', holat: ['tolov'], oldin: h - 3 * 36e5, soni: 200 })) if (await o.holatOzgart(r.id, ['tolov'], 'bekor')) await yubor(r, 'tolov_otdi', { id: r.id });
+  for (const r of await o.yozuvlar({ holat: ['tolov'], oldin: h - 3 * 36e5, soni: 200 })) if (await o.holatOzgart(r.id, ['tolov'], 'bekor')) await yubor(r, r.tur === 'obuna' ? 'v_otdi' : 'tolov_otdi', { id: r.id });
 }
