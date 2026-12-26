@@ -23,6 +23,7 @@ const XATO = {
   token_band: ["Bu token boshqa botda ishlatilyapti. Yangi bot oching.", "Этот токен уже используется. Создайте нового бота.", "This token is already in use. Create a new bot."],
   tarif_bot: ["Bepul tarifda bitta bot ishlaydi. Ikkinchisi uchun pullik tarif kerak.", "На бесплатном тарифе работает один бот. Для второго нужен платный.", "The free plan runs one bot. You need the paid plan for a second."],
   toliq_emas: ["Bot hali to'liq emas. Bo'sh qolgan joylarni to'ldiring.", "Бот ещё не готов. Заполните пустые места.", "The bot isn't complete yet. Fill in the empty parts."],
+  kanal: ["Bot kanalga ulanmagan. Botda bo'limni ochib, \"Kanalni ulash\"ni bosing.", "Бот не подключён к каналу. Откройте раздел в боте и нажмите «Подключить канал».", "The bot isn't connected to a channel. Open the section in the bot and tap Connect a channel."],
   hal: ["Buni boshqa odam hal qilib bo'libdi.", "Это уже обработал другой человек.", "Someone else has already handled this."],
   ishlamayapti: ["Bot hozir ishlamayapti. Avval uni yoqing.", "Бот сейчас не работает. Сначала включите его.", "The bot isn't running. Turn it on first."],
   yetmadi: ["Yetib bormadi: odam botni to'xtatgan.", "Не доставлено: человек остановил бота.", "Not delivered: the person has stopped the bot."],
