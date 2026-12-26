@@ -69,4 +69,10 @@ export async function kartaRasm(c, m, i = 0) {
   naqsh(x, c, 640, 640, 170, r, .06); belgi(x, c, 320, 205, 200, z === 2 && yoruq(t.r) >= .15 ? t.och : r, 1.5); const [q, h] = sigdir(x, m.nom, 540, 220, 3, 68, 30); x.fillStyle = r; x.textAlign = 'center'; let y = 470 - (q.length - 1) * h * .575 + h * .35; for (const s of q) { x.fillText(s, 320, y); y += h * 1.15; } return k.toDataURL('image/jpeg', .82);
 }
 // Botga ketadigan tayyor rasmlar: server ularni o'zi logo va salomlashuvga qo'yadi
+// Saytdan olingan logo: juda kichigi olinmaydi, oq logo to'q fonga qo'yiladi
+export async function saytLogo(src, rang) {
+  try { const i = await yuk(src), w = i.width || 512, b = i.height || 512; if (Math.max(w, b) < 48) return null; const [k, x] = kanvas(640, 640), q = Math.min(500 / w, 500 / b), chiz = () => x.drawImage(i, 320 - w * q / 2, 320 - b * q / 2, w * q, b * q);
+    chiz(); const d = x.getImageData(0, 0, 640, 640).data; let n = 0, y = 0; for (let p = 0; p < d.length; p += 64) if (d[p + 3] > 128) { n++; y += d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11; } if (!n) return null; const toliq = n / (d.length / 64) > .55 && w === b;
+    x.clearRect(0, 0, 640, 640); x.fillStyle = y / n > 215 && !toliq ? rang || '#14110F' : '#fff'; x.fillRect(0, 0, 640, 640); if (toliq) x.drawImage(i, 0, 0, 640, 640); else chiz(); return k.toDataURL('image/jpeg', .92); } catch { return null; }
+}
 export async function bezat(c) { c.logoTayyor = await logoRasm(c); c.banner = c.bannerYoq ? null : await bannerRasm(c); return c; }
