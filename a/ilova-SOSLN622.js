@@ -1,0 +1,1 @@
+import{a,b,c,d,e,f,g,h,i}from"./chunk-532ELUEY.js";import"./chunk-KF7EA7OM.js";import"./chunk-ALRBD52K.js";export{i as HOLAT,a as bor,g as kirish,b as men,d as obuna,e as ochil,c as paydo,f as tgUla,h as tolov};
